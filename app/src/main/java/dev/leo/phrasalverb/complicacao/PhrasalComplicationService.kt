@@ -14,21 +14,26 @@ import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import androidx.wear.watchface.complications.datasource.SuspendingComplicationDataSourceService
 import dev.leo.phrasalverb.PhrasalApp
 import dev.leo.phrasalverb.R
+import dev.leo.phrasalverb.ViradaDoDia
 import dev.leo.phrasalverb.dados.Cartao
+import dev.leo.phrasalverb.detalhe
 import dev.leo.phrasalverb.dominio.Resumo
 import dev.leo.phrasalverb.tela.MainActivity
 
 class PhrasalComplicationService : SuspendingComplicationDataSourceService() {
 
-    override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? =
-        montar(request.complicationType, (application as PhrasalApp).repositorio.resumo(), abrirApp())
+    override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? {
+        val app = application as PhrasalApp
+        ViradaDoDia.agendar(app)
+        return montar(request.complicationType, app.repositorio.resumo(), MainActivity.toqueNaPergunta(this))
+    }
 
     override fun getPreviewData(type: ComplicationType): ComplicationData? =
         montar(type, Resumo(EXEMPLO, quantidade = 3, diasAteProximo = 0), toque = null)
 
     private fun montar(tipo: ComplicationType, resumo: Resumo, toque: PendingIntent?): ComplicationData? {
         val nome = resumo.cartao?.run { "$verbo $particula" } ?: getString(R.string.em_dia)
-        val detalhe = detalhe(resumo)
+        val detalhe = resources.detalhe(resumo)
         val descricao = texto("$nome, $detalhe")
         return when (tipo) {
             ComplicationType.LONG_TEXT ->
@@ -51,21 +56,6 @@ class PhrasalComplicationService : SuspendingComplicationDataSourceService() {
             else -> null
         }
     }
-
-    private fun detalhe(resumo: Resumo): String = when {
-        resumo.cartao != null -> getString(R.string.para_revisar, resumo.quantidade)
-        resumo.diasAteProximo <= 1 -> getString(R.string.resumo_amanha)
-        else -> resources.getQuantityString(
-            R.plurals.resumo_em_dias, resumo.diasAteProximo, resumo.diasAteProximo,
-        )
-    }
-
-    private fun abrirApp(): PendingIntent = PendingIntent.getActivity(
-        this,
-        0,
-        MainActivity.intentDaPergunta(this),
-        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-    )
 
     companion object {
         /** Conta o espaço entre verbo e partícula. */

@@ -6,6 +6,11 @@ import dev.leo.phrasalverb.dados.Banco
 import dev.leo.phrasalverb.dados.RelogioLocal
 import dev.leo.phrasalverb.dados.Repositorio
 import dev.leo.phrasalverb.dados.lerCartoes
+import dev.leo.phrasalverb.widget.PhrasalWidget
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 class PhrasalApp : Application() {
     val repositorio: Repositorio by lazy {
@@ -16,6 +21,16 @@ class PhrasalApp : Application() {
         )
     }
 
-    /** Pede que o mostrador busque o cartão da vez. */
-    fun atualizarSuperficies() = PhrasalComplicationService.pedirAtualizacao(this)
+    /** Para o que precisa terminar mesmo depois de a tela fechar. */
+    val escopo = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    fun atualizarSuperficies() {
+        escopo.launch { atualizarSuperficiesAgora() }
+    }
+
+    /** Pede que mostrador e widget busquem o cartão da vez. */
+    suspend fun atualizarSuperficiesAgora() {
+        PhrasalComplicationService.pedirAtualizacao(this)
+        PhrasalWidget.pedirAtualizacao(this)
+    }
 }

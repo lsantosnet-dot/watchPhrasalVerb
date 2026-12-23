@@ -20,6 +20,10 @@ class Repositorio(
 
     fun hoje(): Long = LocalDate.now(clock).toEpochDay()
 
+    /** Em milissegundos, no fuso do relógio. */
+    fun inicioDeAmanha(): Long =
+        LocalDate.now(clock).plusDays(1).atStartOfDay(clock.zone).toInstant().toEpochMilli()
+
     suspend fun cartao(id: Int): Cartao? = withContext(Dispatchers.IO) { porId[id] }
 
     suspend fun resumo(): Resumo = withContext(Dispatchers.IO) {

@@ -1,5 +1,6 @@
 package dev.leo.phrasalverb.tela
 
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -47,10 +48,14 @@ class MainActivity : ComponentActivity() {
     companion object {
         private const val ABRIR_PERGUNTA = "abrirPergunta"
 
-        /** Abre no cartão da vez, mesmo que o app tenha ficado parado em uma resposta. */
-        fun intentDaPergunta(context: Context): Intent =
+        /** Toque na complicação ou no widget: abre no cartão da vez, mesmo com uma resposta aberta. */
+        fun toqueNaPergunta(context: Context): PendingIntent = PendingIntent.getActivity(
+            context,
+            0,
             Intent(context, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                .putExtra(ABRIR_PERGUNTA, true)
+                .putExtra(ABRIR_PERGUNTA, true),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
     }
 }
