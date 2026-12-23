@@ -23,6 +23,8 @@ class FluxoTest {
     private val relogio = RelogioFalso()
     private val cartoes = cartoesReais()
     private var agora = 0L
+    private var avisos = 0
+    private var aoAvisar = {}
     private lateinit var banco: Banco
 
     @Before fun abrir() {
@@ -35,19 +37,25 @@ class FluxoTest {
 
     private fun novoBanco() = Banco.abrir(ApplicationProvider.getApplicationContext<Context>(), "teste.db")
     private fun vm(salvo: SavedStateHandle = SavedStateHandle()) =
-        CartaoViewModel(Repositorio({ cartoes }, banco, relogio), salvo) { agora }
+        CartaoViewModel(Repositorio({ cartoes }, banco, relogio), salvo, { avisos++; aoAvisar() }) { agora }
+
+    /** Tudo roda na thread principal, como no relógio; aqui ela é esvaziada até a condição valer. */
+    private fun esperar(oQue: String, condicao: () -> Boolean) {
+        val limite = System.nanoTime() + 5_000_000_000
+        while (!condicao()) {
+            check(System.nanoTime() < limite) { "não aconteceu: $oQue" }
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(2)
+        }
+    }
 
     private fun CartaoViewModel.fazer(acao: CartaoViewModel.() -> Unit): Tela {
         val antes = tela.value
         agora += 1000
         acao()
-        // Tudo roda na thread principal, como no relógio; aqui ela é esvaziada até a tela mudar.
-        val limite = System.nanoTime() + 5_000_000_000
-        while (tela.value == antes) {
-            check(System.nanoTime() < limite) { "a tela não mudou: $antes" }
-            shadowOf(Looper.getMainLooper()).idle()
-            Thread.sleep(2)
-        }
+        esperar("sair de $antes") { tela.value != antes }
+        // A transação do Room pode terminar um instante depois de a tela mudar.
+        esperar("liberar") { !ocupado }
         return tela.value
     }
 
@@ -109,6 +117,41 @@ class FluxoTest {
         vm.fazer { naoSei() }
         relogio.dia = relogio.dia.plusDays(1)
         assertEquals(Tela.Pergunta(cartoes[0], 6), vm.fazer { proximo() })
+    }
+
+    @Test fun `mostrador e avisado uma vez, so na saida e so com respostas`() {
+        val vm = vm()
+        vm.fazer { aoAparecer() }
+        vm.aoSumir()
+        assertEquals(0, avisos)
+        vm.aoAparecer()
+        esperar("recarregar") { !vm.ocupado }
+        vm.fazer { naoSei() }
+        vm.fazer { proximo() }
+        vm.fazer { sei() }
+        assertEquals(0, avisos)
+        vm.aoSumir()
+        assertEquals(1, avisos)
+        vm.aoSumir()
+        assertEquals(1, avisos)
+    }
+
+    @Test fun `sair durante a gravacao avisa depois de gravar`() {
+        val vm = vm()
+        vm.fazer { aoAparecer() }
+        var gravadasNoAviso = -1
+        aoAvisar = { gravadasNoAviso = linhas().size }
+        vm.fazer { sei(); aoSumir() }
+        assertEquals(1, avisos)
+        assertEquals(1, gravadasNoAviso)
+    }
+
+    @Test fun `toque na complicacao sai da resposta e abre o cartao da vez`() {
+        val vm = vm()
+        vm.fazer { aoAparecer() }
+        vm.fazer { sei() }
+        vm.aoSumir()
+        assertEquals(Tela.Pergunta(cartoes[1], 4), vm.fazer { abrirPergunta(); aoAparecer() })
     }
 
     @Test fun `reabrir no dia seguinte sai da tela de fim`() {

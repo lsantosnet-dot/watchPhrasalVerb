@@ -20,8 +20,8 @@ android {
         applicationId = "dev.leo.phrasalverb"
         minSdk = 34
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
     signingConfigs {
         if (chave.containsKey("storeFile")) {
@@ -71,6 +71,7 @@ dependencies {
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
     implementation(libs.serialization.json)
+    implementation(libs.complications)
 
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.junit)

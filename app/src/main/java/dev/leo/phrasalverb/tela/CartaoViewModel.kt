@@ -1,6 +1,7 @@
 package dev.leo.phrasalverb.tela
 
 import android.os.SystemClock
+import androidx.annotation.VisibleForTesting
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -29,19 +30,43 @@ sealed interface Tela {
 class CartaoViewModel(
     private val repositorio: Repositorio,
     private val salvo: SavedStateHandle,
+    private val aoSairComRespostas: () -> Unit = {},
     private val agoraMs: () -> Long = SystemClock::elapsedRealtime,
 ) : ViewModel() {
 
     private val _tela = MutableStateFlow<Tela>(Tela.Carregando)
     val tela: StateFlow<Tela> = _tela.asStateFlow()
 
-    private var ocupado = false
+    @VisibleForTesting
+    internal var ocupado = false
+        private set
     private var mudouEm: Long? = null
+    private var visivel = false
+    private var respondeu = false
+    private var irParaPergunta = false
 
     /** Chamado quando a tela aparece, na abertura ou na volta ao app. */
-    fun aoAparecer() = executar {
+    fun aoAparecer() {
+        visivel = true
+        carregar()
+    }
+
+    /** O mostrador só é avisado na saída, para não pedir uma atualização a cada resposta. */
+    fun aoSumir() {
+        visivel = false
+        avisarSeSaiu()
+    }
+
+    /** O toque na complicação abre o cartão que ela mostra, não a resposta que ficou aberta. */
+    fun abrirPergunta() {
+        irParaPergunta = true
+        carregar()
+    }
+
+    private fun carregar() = executar {
         val aberta = _tela.value is Tela.Resposta
-        val valida = salvo.get<Long>(DIA) == repositorio.hoje()
+        val valida = salvo.get<Long>(DIA) == repositorio.hoje() && !irParaPergunta
+        irParaPergunta = false
         when {
             aberta && valida -> Unit
             valida && restaurarResposta() -> Unit
@@ -58,6 +83,7 @@ class CartaoViewModel(
         aoTocar {
             val id = pergunta.cartao.id
             val dias = if (acertou) repositorio.sei(id) else repositorio.naoSei(id)
+            respondeu = true
             mostrarResposta(Tela.Resposta(pergunta.cartao, acertou, dias))
         }
     }
@@ -67,6 +93,7 @@ class CartaoViewModel(
         if (!resposta.acertou) return
         aoTocar {
             val dias = repositorio.errei(resposta.cartao.id)
+            respondeu = true
             mostrarResposta(resposta.copy(acertou = false, voltaEmDias = dias))
         }
     }
@@ -122,8 +149,17 @@ class CartaoViewModel(
                 withContext(NonCancellable) { acao() }
             } finally {
                 ocupado = false
+                // O que chegou durante a gravação é atendido agora.
+                if (irParaPergunta) carregar()
+                avisarSeSaiu()
             }
         }
+    }
+
+    private fun avisarSeSaiu() {
+        if (visivel || ocupado || !respondeu) return
+        respondeu = false
+        aoSairComRespostas()
     }
 
     companion object {
@@ -136,7 +172,7 @@ class CartaoViewModel(
         val Fabrica = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as PhrasalApp
-                CartaoViewModel(app.repositorio, createSavedStateHandle())
+                CartaoViewModel(app.repositorio, createSavedStateHandle(), app::atualizarSuperficies)
             }
         }
     }

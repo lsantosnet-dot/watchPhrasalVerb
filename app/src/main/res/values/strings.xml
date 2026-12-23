@@ -21,4 +21,16 @@
         <item quantity="one">O próximo cartão aparece em %d dia</item>
         <item quantity="other">O próximo cartão aparece em %d dias</item>
     </plurals>
+    <string name="complicacao_nome">Phrasal verb do momento</string>
+    <string name="para_revisar">%d para revisar</string>
+    <string name="em_dia">Em dia</string>
+    <plurals name="verbos">
+        <item quantity="one">verbo</item>
+        <item quantity="other">verbos</item>
+    </plurals>
+    <string name="resumo_amanha">próximo amanhã</string>
+    <plurals name="resumo_em_dias">
+        <item quantity="one">próximo em %d dia</item>
+        <item quantity="other">próximo em %d dias</item>
+    </plurals>
 </resources>

@@ -1,6 +1,7 @@
 package dev.leo.phrasalverb
 
 import android.app.Application
+import dev.leo.phrasalverb.complicacao.PhrasalComplicationService
 import dev.leo.phrasalverb.dados.Banco
 import dev.leo.phrasalverb.dados.RelogioLocal
 import dev.leo.phrasalverb.dados.Repositorio
@@ -14,4 +15,7 @@ class PhrasalApp : Application() {
             clock = RelogioLocal,
         )
     }
+
+    /** Pede que o mostrador busque o cartão da vez. */
+    fun atualizarSuperficies() = PhrasalComplicationService.pedirAtualizacao(this)
 }

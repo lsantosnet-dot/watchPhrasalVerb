@@ -1,5 +1,7 @@
 package dev.leo.phrasalverb.tela
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -27,8 +29,28 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.getBooleanExtra(ABRIR_PERGUNTA, false)) viewModel.abrirPergunta()
+    }
+
     override fun onStart() {
         super.onStart()
         viewModel.aoAparecer()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        viewModel.aoSumir()
+    }
+
+    companion object {
+        private const val ABRIR_PERGUNTA = "abrirPergunta"
+
+        /** Abre no cartão da vez, mesmo que o app tenha ficado parado em uma resposta. */
+        fun intentDaPergunta(context: Context): Intent =
+            Intent(context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra(ABRIR_PERGUNTA, true)
     }
 }
