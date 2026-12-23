@@ -1,0 +1,66 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "7f35767f3985908b470e879c3fd0bf7f",
+    "entities": [
+      {
+        "tableName": "progresso",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`cartaoId` INTEGER NOT NULL, `nivel` INTEGER NOT NULL, `venceEm` INTEGER NOT NULL, `introduzidoEm` INTEGER NOT NULL, `repetirEm` INTEGER, `acertos` INTEGER NOT NULL, `erros` INTEGER NOT NULL, PRIMARY KEY(`cartaoId`))",
+        "fields": [
+          {
+            "fieldPath": "cartaoId",
+            "columnName": "cartaoId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nivel",
+            "columnName": "nivel",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "venceEm",
+            "columnName": "venceEm",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "introduzidoEm",
+            "columnName": "introduzidoEm",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "repetirEm",
+            "columnName": "repetirEm",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "acertos",
+            "columnName": "acertos",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "erros",
+            "columnName": "erros",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "cartaoId"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '7f35767f3985908b470e879c3fd0bf7f')"
+    ]
+  }
+}

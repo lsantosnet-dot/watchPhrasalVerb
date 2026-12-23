@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt-BR">
+    <string name="app_nome">Phrasal verb</string>
+    <plurals name="faltam">
+        <item quantity="one">Falta %d</item>
+        <item quantity="other">Faltam %d</item>
+    </plurals>
+    <string name="sei">Sei</string>
+    <string name="nao_sei">Não sei</string>
+    <string name="errei">Errei</string>
+    <string name="proximo">Próximo</string>
+    <string name="fechar">Fechar</string>
+    <string name="volta_hoje">Volta ainda hoje</string>
+    <plurals name="volta_em_dias">
+        <item quantity="one">Volta em %d dia</item>
+        <item quantity="other">Volta em %d dias</item>
+    </plurals>
+    <string name="fim_titulo">Por hoje\né só</string>
+    <string name="proximo_amanha">O próximo cartão aparece amanhã</string>
+    <plurals name="proximo_em_dias">
+        <item quantity="one">O próximo cartão aparece em %d dia</item>
+        <item quantity="other">O próximo cartão aparece em %d dias</item>
+    </plurals>
+</resources>
