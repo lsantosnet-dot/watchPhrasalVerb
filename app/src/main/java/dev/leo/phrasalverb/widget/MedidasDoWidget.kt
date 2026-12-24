@@ -26,3 +26,24 @@ data class MedidasDoWidget(val nomeSp: Float, val linhasDaFrase: Int) {
         }
     }
 }
+
+/** Divide o texto em até [linhas] linhas que caibam em [largura]; o que sobrar vira reticências. */
+internal fun quebrar(texto: String, linhas: Int, largura: Float, medir: (String) -> Float): List<String> {
+    val saida = mutableListOf<String>()
+    var resto = texto.split(' ')
+    while (resto.isNotEmpty() && saida.size < linhas) {
+        var n = 1
+        while (n < resto.size && medir(resto.take(n + 1).joinToString(" ")) <= largura) n++
+        val linha = resto.take(n).joinToString(" ")
+        resto = resto.drop(n)
+        val sobra = resto.isNotEmpty() && saida.size == linhas - 1
+        saida += if (sobra || medir(linha) > largura) cortar(linha, largura, medir) else linha
+    }
+    return saida
+}
+
+private fun cortar(linha: String, largura: Float, medir: (String) -> Float): String {
+    var corte = linha
+    while (corte.isNotEmpty() && medir("$corte…") > largura) corte = corte.dropLast(1)
+    return corte.trimEnd() + "…"
+}

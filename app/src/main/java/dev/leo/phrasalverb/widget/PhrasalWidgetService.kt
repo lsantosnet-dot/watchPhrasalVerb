@@ -4,6 +4,8 @@ package dev.leo.phrasalverb.widget
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.util.Log
 import androidx.compose.remote.creation.compose.action.rememberPendingIntentAction
 import androidx.compose.remote.creation.compose.layout.RemoteAlignment
@@ -78,19 +80,33 @@ internal fun documento(context: Context, params: WearWidgetParams, resumo: Resum
         params.widthDp, params.heightDp, context.resources.configuration.fontScale, resumo.cartao,
     )
     val detalhe = context.resources.detalhe(resumo)
+    val frase = resumo.cartao?.let { cartao ->
+        val tinta = Paint().apply {
+            typeface = Typeface.create(Typeface.DEFAULT, 500, false)
+            textSize = 100f
+        }
+        val fonte = MedidasDoWidget.FRASE_SP * context.resources.configuration.fontScale / 100f
+        quebrar(cartao.frase, medidas.linhasDaFrase, params.widthDp * 0.96f) { tinta.measureText(it) * fonte }
+    }.orEmpty()
     val emDia = context.getString(R.string.em_dia)
     return WearWidgetDocument(
         background = {
             RemoteBox(RemoteModifier.fillMaxSize().background(Cores.BotaoSecundario.rc))
         },
     ) {
-        Conteudo(resumo, detalhe, emDia, medidas)
+        Conteudo(resumo, detalhe, emDia, medidas, frase)
     }
 }
 
 @RemoteComposable
 @Composable
-private fun Conteudo(resumo: Resumo, detalhe: String, emDia: String, medidas: MedidasDoWidget) {
+private fun Conteudo(
+    resumo: Resumo,
+    detalhe: String,
+    emDia: String,
+    medidas: MedidasDoWidget,
+    frase: List<String>,
+) {
     val cartao = resumo.cartao
     val nome = cartao?.run { "$verbo $particula" } ?: emDia
     val descricao = listOfNotNull(nome, detalhe, cartao?.frase).joinToString(", ")
@@ -113,17 +129,20 @@ private fun Conteudo(resumo: Resumo, detalhe: String, emDia: String, medidas: Me
                     modifier = RemoteModifier.padding(start = MedidasDoWidget.ESPACO_DP.rdp),
                 )
             }
-            if (medidas.linhasDaFrase > 0) {
+            frase.forEachIndexed { i, linha ->
                 Linha(
-                    cartao.frase, MedidasDoWidget.FRASE_SP, Cores.Texto,
-                    linhas = medidas.linhasDaFrase,
-                    modifier = RemoteModifier.padding(top = 2.rdp),
+                    linha, MedidasDoWidget.FRASE_SP, Cores.Texto,
+                    modifier = RemoteModifier.padding(top = if (i == 0) 2.rdp else 0.rdp),
                 )
             }
         }
     }
 }
 
+/**
+ * Texto de uma linha, sem reticências nem centralização própria: quem centraliza é a coluna.
+ * No Galaxy Watch, um texto centralizado ou com reticências aparece deslocado e cortado.
+ */
 @RemoteComposable
 @Composable
 private fun Linha(
@@ -131,7 +150,6 @@ private fun Linha(
     sp: Float,
     cor: Color,
     negrito: Boolean = false,
-    linhas: Int = 1,
     modifier: RemoteModifier = RemoteModifier,
 ) = RemoteText(
     text = texto.rs,
@@ -139,7 +157,7 @@ private fun Linha(
     color = cor.rc,
     fontSize = sp.rsp,
     fontWeight = if (negrito) RemoteFontWeight.Bold else RemoteFontWeight.Medium,
-    textAlign = RemoteTextAlign.Center,
-    overflow = RemoteTextOverflow.Ellipsis,
-    maxLines = linhas,
+    textAlign = RemoteTextAlign.Start,
+    overflow = RemoteTextOverflow.Clip,
+    maxLines = 1,
 )

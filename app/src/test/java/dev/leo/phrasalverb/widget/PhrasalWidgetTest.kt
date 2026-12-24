@@ -94,6 +94,14 @@ class PhrasalWidgetTest {
         assertEquals(0, MedidasDoWidget.calcular(163f, 50f, 1f, cartoes[0]).linhasDaFrase)
     }
 
+    @Test fun `quebra a frase por palavras e usa reticencias so no que nao cabe`() {
+        val medir = { t: String -> t.length.toFloat() }
+        assertEquals(listOf("They put", "off now."), quebrar("They put off now.", 2, 9f, medir))
+        assertEquals(listOf("They put", "off the…"), quebrar("They put off the meeting.", 2, 9f, medir))
+        assertEquals(listOf("curta"), quebrar("curta", 2, 9f, medir))
+        assertEquals(emptyList<String>(), quebrar("curta", 0, 9f, medir))
+    }
+
     @Test fun `manifesto declara os dois filtros, a permissao e o esquema`() {
         val nome = ComponentName(app, PhrasalWidgetService::class.java)
         for (acao in listOf("androidx.glance.wear.action.BIND_WIDGET_PROVIDER", "androidx.wear.tiles.action.BIND_TILE_PROVIDER")) {
